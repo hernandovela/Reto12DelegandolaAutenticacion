@@ -28,6 +28,8 @@ La aplicación no solicita ni almacena contraseñas. El SDK de Firebase gestiona
 
 ## 2. Configurar Firebase y GitHub
 
+Si clonaste este repositorio para realizar la práctica, usa un proyecto Firebase y una aplicación OAuth que administres tú. Cada participante inicia sesión en GitHub con su propia cuenta. La URL pública del repositorio identifica el código y puede compartirse.
+
 1. Crea o selecciona un proyecto en [Firebase Console](https://console.firebase.google.com/). Agrega una app Android con el nombre de paquete `co.edu.ucc.reto12.auth`.
 2. Desde la raíz del proyecto, ejecuta `.\gradlew.bat :app:signingReport`. En la variante `debug`, copia la huella **SHA-1** y agrégala a la app Android en **Configuración del proyecto > Tus apps** de Firebase.
 3. Abre **Authentication > Sign-in method** en Firebase y selecciona **GitHub**. Copia la URL de devolución de llamada que muestra Firebase. Su formato habitual es `https://<id-del-proyecto>.firebaseapp.com/__/auth/handler`.
@@ -36,6 +38,14 @@ La aplicación no solicita ni almacena contraseñas. El SDK de Firebase gestiona
 6. Descarga `google-services.json` desde la configuración de la app Android en Firebase y guárdalo en `app/google-services.json`. Vuelve a sincronizar Gradle. Git ignora este archivo para que cada instalación use su propio proyecto Firebase.
 
 Referencia oficial para el proveedor. [Autenticación con GitHub en Android](https://firebase.google.com/docs/auth/android/github-auth)
+
+### Protección de las cuentas
+
+- Guarda el **Client Secret** de GitHub en la configuración del proveedor de Firebase. Mantén los tokens personales, las claves privadas y los archivos de cuentas de servicio fuera del código, los APK, las capturas y los informes de errores.
+- Conserva `app/google-services.json` en tu equipo. Contiene identificadores de configuración del cliente Android. Los permisos sobre los servicios de Firebase se administran en el proyecto. [Claves de API de Firebase](https://firebase.google.com/docs/projects/api-keys)
+- Antes de publicar, revisa los archivos preparados con `git diff --cached --name-only` y su contenido con `git diff --cached`. La regla de exclusión de un archivo local se comprueba con `git check-ignore -v app/google-services.json`.
+- En un emulador compartido, cierra también tu sesión en **github.com** al terminar. Cerrar la pestaña del perfil termina la sesión de Firebase, pero Chrome puede conservar la cuenta de GitHub para el siguiente usuario. Puedes revisar y revocar el permiso de la práctica en **GitHub → Settings → Applications → Authorized OAuth Apps**. [Aplicaciones OAuth autorizadas](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/reviewing-your-authorized-oauth-apps)
+- Si publicas una credencial por accidente, revócala en el servicio que la emitió. Si fue el secreto OAuth, reemplázalo también en Firebase. Borrar el archivo en un commit posterior deja copias en el historial.
 
 ## 3. Compilar y ejecutar
 
