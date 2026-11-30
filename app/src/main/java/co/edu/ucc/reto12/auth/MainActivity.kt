@@ -1,6 +1,10 @@
 package co.edu.ucc.reto12.auth
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -28,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,6 +43,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.withResumed
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 
@@ -52,11 +58,37 @@ class MainActivity : ComponentActivity() {
         )
         val auth = FirebaseApp.getApps(this).firstOrNull { it.name == FirebaseApp.DEFAULT_APP_NAME }
             ?.let { FirebaseAuth.getInstance(it) }
-        model.initialize(auth)
+        model.initialize(auth, getSharedPreferences("github_profile", MODE_PRIVATE))
         setContent {
-            MaterialTheme(colorScheme = authColors) {
-                AuthScreen(model.state, { model.signIn(this) }, model::signOut, model::returnHome)
+            LaunchedEffect(model.state) {
+                if (model.state == AuthState.SignedIn) {
+                    lifecycle.withResumed {
+                        model.takeProfileToOpen()?.let { username ->
+                            Toast.makeText(this@MainActivity, R.string.success, Toast.LENGTH_SHORT).show()
+                            openGithubProfile(username)
+                        }
+                    }
+                }
             }
+            MaterialTheme(colorScheme = authColors) {
+                AuthScreen(
+                    state = model.state,
+                    profileUsername = model.profileUsername,
+                    onSignIn = { model.signIn(this) },
+                    onSignOut = model::signOut,
+                    onReturnHome = model::returnHome,
+                    onOpenProfile = ::openGithubProfile
+                )
+            }
+        }
+    }
+
+    private fun openGithubProfile(username: String) {
+        val profile = Uri.Builder().scheme("https").authority("github.com").appendPath(username).build()
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, profile).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.github_profile_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -77,9 +109,11 @@ private val authColors = lightColorScheme(
 @Composable
 private fun AuthScreen(
     state: AuthState,
+    profileUsername: String?,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
-    onReturnHome: () -> Unit
+    onReturnHome: () -> Unit,
+    onOpenProfile: (String) -> Unit
 ) {
     val atHome = state == AuthState.Ready || state == AuthState.HomeWithSession
     BackHandler(enabled = !atHome && state != AuthState.Connecting, onBack = onReturnHome)
@@ -122,11 +156,20 @@ private fun AuthScreen(
                     }
                     when (state) {
                         AuthState.Connecting -> Unit
-                        AuthState.SignedIn -> {
-                            AuthButton(R.string.return_home, onReturnHome)
+                        AuthState.SignedIn, AuthState.HomeWithSession -> {
+                            if (profileUsername != null) {
+                                AuthButton(R.string.open_github_profile, { onOpenProfile(profileUsername) })
+                            } else {
+                                Text(
+                                    stringResource(R.string.github_profile_missing),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                            if (state == AuthState.SignedIn) {
+                                AuthButton(R.string.return_home, onReturnHome, outlined = profileUsername != null)
+                            }
                             AuthButton(R.string.sign_out, onSignOut, outlined = true)
                         }
-                        AuthState.HomeWithSession -> AuthButton(R.string.sign_out, onSignOut, outlined = true)
                         AuthState.Ready -> AuthButton(R.string.continue_github, onSignIn)
                         else -> {
                             AuthButton(R.string.retry, onSignIn)

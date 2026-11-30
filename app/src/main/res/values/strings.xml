@@ -8,6 +8,9 @@
     <string name="connecting_detail">Completa el acceso en el navegador para volver a la aplicación.</string>
     <string name="success">Autenticación exitosa</string>
     <string name="success_detail">Tu sesión con GitHub está activa.</string>
+    <string name="open_github_profile">Abrir perfil en GitHub</string>
+    <string name="github_profile_missing">Vuelve a iniciar sesión para abrir tu perfil de GitHub.</string>
+    <string name="github_profile_unavailable">No hay un navegador disponible para abrir tu perfil.</string>
     <string name="failure">Autenticación fallida</string>
     <string name="failure_detail">Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="configuration">Falta configurar Firebase. Agrega el archivo google-services.json y vuelve a compilar.</string>
