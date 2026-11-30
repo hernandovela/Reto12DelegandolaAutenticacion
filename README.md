@@ -4,6 +4,8 @@ Actividad universitaria de la asignatura **Desarrollo de Aplicaciones para Dispo
 
 ## Cómo funciona
 
+La interfaz usa español y combina el verde institucional con blanco y gris, siguiendo la [guía de identidad visual de la Universidad Nacional de Colombia](https://identidad.unal.edu.co/guia-identidad-visual/b-directrices-y-especificaciones/b1-elementos-de-identidad-visual/). GitHub presenta su propio selector. Si aparece en inglés, en Chrome abre **⋮ > Translate / Traducir** y elige **Español**.
+
 1. El usuario pulsa **Continuar con GitHub**.
 2. Firebase abre una pestaña del navegador. GitHub muestra el selector de cuentas y puede solicitar credenciales o autorización según la sesión del navegador.
 3. Firebase procesa el regreso a la aplicación. Si el acceso es exitoso, Android muestra el resultado y abre el perfil de la cuenta elegida en una pestaña del navegador vinculada a la app.

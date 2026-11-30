@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -67,6 +69,7 @@ class MainActivity : ComponentActivity() {
         )
         val auth = FirebaseApp.getApps(this).firstOrNull { it.name == FirebaseApp.DEFAULT_APP_NAME }
             ?.let { FirebaseAuth.getInstance(it) }
+        auth?.setLanguageCode("es")
         model.initialize(auth, getSharedPreferences("github_profile", MODE_PRIVATE))
         setContent {
             LaunchedEffect(model.state) {
@@ -96,7 +99,11 @@ class MainActivity : ComponentActivity() {
             return
         }
         val profile = Uri.Builder().scheme("https").authority("github.com").appendPath(username).build()
-        val tab = CustomTabsIntent.Builder().setShowTitle(true).build().intent
+        val toolbar = CustomTabColorSchemeParams.Builder()
+            .setToolbarColor(unalGreen.toArgb())
+            .build()
+        val tab = CustomTabsIntent.Builder().setShowTitle(true)
+            .setDefaultColorSchemeParams(toolbar).build().intent
             .setPackage(browser)
             .setData(profile)
         try {
@@ -109,15 +116,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private val unalGreen = Color(0xFF94B43B)
 private val authColors = lightColorScheme(
-    background = Color(0xFFE9EFED),
-    surface = Color(0xFFFCFFFD),
-    onSurface = Color(0xFF142B27),
-    onSurfaceVariant = Color(0xFF435B55),
-    primary = Color(0xFF155C4C),
+    background = Color(0xFFF2F3F0),
+    surface = Color.White,
+    onSurface = Color(0xFF252825),
+    onSurfaceVariant = Color(0xFF454944),
+    primary = Color(0xFF405317),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD5F1E7),
-    onPrimaryContainer = Color(0xFF174B40),
+    primaryContainer = Color(0xFFEDF3DD),
+    onPrimaryContainer = Color(0xFF293810),
     errorContainer = Color(0xFFFCE6E3),
     onErrorContainer = Color(0xFF7B2421)
 )
@@ -239,7 +247,12 @@ private fun AuthButton(label: Int, onClick: () -> Unit, outlined: Boolean = fals
             Text(stringResource(label))
         }
     } else {
-        Button(onClick = onClick, modifier = modifier) {
+        Button(
+            onClick = onClick, modifier = modifier,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = unalGreen, contentColor = MaterialTheme.colorScheme.onSurface
+            )
+        ) {
             Text(stringResource(label))
         }
     }

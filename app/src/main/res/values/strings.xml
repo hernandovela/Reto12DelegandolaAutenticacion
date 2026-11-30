@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Delegando la autenticación</string>
     <string name="home">Inicio</string>
-    <string name="intro">Inicia sesión con tu cuenta de GitHub. Las credenciales se ingresan en el navegador.</string>
+    <string name="intro">Elige tu cuenta en GitHub. Si la página aparece en inglés, abre el menú ⋮ de Chrome y selecciona Traducir al español.</string>
     <string name="continue_github">Continuar con GitHub</string>
     <string name="connecting">Conectando con GitHub…</string>
     <string name="connecting_detail">Completa el acceso en el navegador para volver a la aplicación.</string>
