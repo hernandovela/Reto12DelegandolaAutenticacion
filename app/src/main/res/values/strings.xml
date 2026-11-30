@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Delegando la autenticación</string>
+    <string name="home">Inicio</string>
     <string name="intro">Inicia sesión con tu cuenta de GitHub. Las credenciales se ingresan en el navegador.</string>
     <string name="continue_github">Continuar con GitHub</string>
     <string name="connecting">Conectando con GitHub…</string>

@@ -45,7 +45,9 @@ internal class AuthViewModel : ViewModel() {
         val pending = firebaseAuth.pendingAuthResult
         val result = pending ?: firebaseAuth.startActivityForSignInWithProvider(
             activity,
-            OAuthProvider.newBuilder("github.com", firebaseAuth).build()
+            OAuthProvider.newBuilder("github.com", firebaseAuth)
+                .addCustomParameter("prompt", "select_account")
+                .build()
         )
         observeResult(result)
     }

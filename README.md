@@ -5,10 +5,10 @@ Actividad universitaria de la asignatura **Desarrollo de Aplicaciones para Dispo
 ## Cómo funciona
 
 1. El usuario pulsa **Continuar con GitHub**.
-2. Firebase abre una pestaña del navegador. GitHub solicita el acceso o la autorización según la sesión que ya esté abierta en ese navegador.
+2. Firebase abre una pestaña del navegador. GitHub muestra el selector de cuentas y puede solicitar credenciales o autorización según la sesión del navegador.
 3. Firebase procesa el regreso a la aplicación. Android muestra si la autenticación fue exitosa, falló o se canceló.
 4. **Volver al inicio** cierra el mensaje de resultado y conserva la sesión si el acceso fue exitoso.
-5. **Cerrar sesión** termina la sesión de Firebase en Android. Si se quiere volver a ver el formulario de GitHub, también se debe cerrar la sesión de GitHub en el navegador del emulador.
+5. **Cerrar sesión** termina la sesión de Firebase en Android. Al pulsar nuevamente **Continuar con GitHub**, puedes elegir una cuenta en GitHub. Para que GitHub pida otra vez las credenciales de una cuenta que ya aparece conectada, cierra su sesión en el navegador del emulador.
 
 La aplicación no solicita ni almacena contraseñas. El SDK de Firebase gestiona la sesión. La interfaz se construyó con Kotlin y Jetpack Compose.
 
@@ -54,6 +54,6 @@ Referencia oficial para el proveedor. [Autenticación con GitHub en Android](htt
 | Éxito | Pulsa **Continuar con GitHub**, autentícate y autoriza la OAuth App. | Android muestra **Autenticación exitosa**. |
 | Cancelación | Abre el acceso y cierra la pestaña con **Atrás** antes de autorizar. | Android muestra **Inicio de sesión cancelado** y permite reintentar. |
 | Fallo | En un proyecto Firebase de prueba, deshabilita temporalmente el proveedor GitHub e intenta iniciar sesión. Habilítalo de nuevo al terminar. | Si Firebase devuelve un error, Android muestra **Autenticación fallida** y permite reintentar. |
-| Cierre de sesión | Después de un acceso exitoso, pulsa **Cerrar sesión**. | Vuelve a aparecer **Continuar con GitHub**. |
-| Volver al inicio | Después de un acceso exitoso, pulsa **Volver al inicio**. | Desaparece el mensaje de resultado. El inicio indica que la sesión de GitHub sigue activa y ofrece **Cerrar sesión**. |
+| Cierre de sesión | Después de un acceso exitoso, pulsa **Cerrar sesión** y luego **Continuar con GitHub**. | Aparece **Inicio** sin una sesión activa. Al iniciar de nuevo, GitHub muestra el selector de cuentas. |
+| Volver al inicio | Después de un acceso exitoso, pulsa **Volver al inicio**. | Aparece **Inicio** con la sesión activa y el botón **Cerrar sesión**. |
 | Configuración ausente | Compila sin `app/google-services.json` y pulsa **Continuar con GitHub**. | Aparece **Autenticación fallida** con instrucciones para configurar Firebase. |

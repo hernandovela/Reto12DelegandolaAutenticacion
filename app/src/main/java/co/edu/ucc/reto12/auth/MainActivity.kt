@@ -105,6 +105,12 @@ private fun AuthScreen(
                     )
                     if (atHome) {
                         Text(
+                            stringResource(R.string.home),
+                            Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
                             stringResource(
                                 if (state == AuthState.Ready) R.string.intro else R.string.success_detail
                             ),
@@ -120,7 +126,7 @@ private fun AuthScreen(
                             AuthButton(R.string.return_home, onReturnHome)
                             AuthButton(R.string.sign_out, onSignOut, outlined = true)
                         }
-                        AuthState.HomeWithSession -> AuthButton(R.string.sign_out, onSignOut)
+                        AuthState.HomeWithSession -> AuthButton(R.string.sign_out, onSignOut, outlined = true)
                         AuthState.Ready -> AuthButton(R.string.continue_github, onSignIn)
                         else -> {
                             AuthButton(R.string.retry, onSignIn)
