@@ -7,7 +7,8 @@ Actividad universitaria de la asignatura **Desarrollo de Aplicaciones para Dispo
 1. El usuario pulsa **Continuar con GitHub**.
 2. Firebase abre una pestaña del navegador. GitHub solicita el acceso o la autorización según la sesión que ya esté abierta en ese navegador.
 3. Firebase procesa el regreso a la aplicación. Android muestra si la autenticación fue exitosa, falló o se canceló.
-4. **Cerrar sesión** termina la sesión de Firebase en Android. Si se quiere volver a ver el formulario de GitHub, también se debe cerrar la sesión de GitHub en el navegador del emulador.
+4. **Volver al inicio** cierra el mensaje de resultado y conserva la sesión si el acceso fue exitoso.
+5. **Cerrar sesión** termina la sesión de Firebase en Android. Si se quiere volver a ver el formulario de GitHub, también se debe cerrar la sesión de GitHub en el navegador del emulador.
 
 La aplicación no solicita ni almacena contraseñas. El SDK de Firebase gestiona la sesión. La interfaz se construyó con Kotlin y Jetpack Compose.
 
@@ -54,4 +55,5 @@ Referencia oficial para el proveedor. [Autenticación con GitHub en Android](htt
 | Cancelación | Abre el acceso y cierra la pestaña con **Atrás** antes de autorizar. | Android muestra **Inicio de sesión cancelado** y permite reintentar. |
 | Fallo | En un proyecto Firebase de prueba, deshabilita temporalmente el proveedor GitHub e intenta iniciar sesión. Habilítalo de nuevo al terminar. | Si Firebase devuelve un error, Android muestra **Autenticación fallida** y permite reintentar. |
 | Cierre de sesión | Después de un acceso exitoso, pulsa **Cerrar sesión**. | Vuelve a aparecer **Continuar con GitHub**. |
+| Volver al inicio | Después de un acceso exitoso, pulsa **Volver al inicio**. | Desaparece el mensaje de resultado. El inicio indica que la sesión de GitHub sigue activa y ofrece **Cerrar sesión**. |
 | Configuración ausente | Compila sin `app/google-services.json` y pulsa **Continuar con GitHub**. | Aparece **Autenticación fallida** con instrucciones para configurar Firebase. |

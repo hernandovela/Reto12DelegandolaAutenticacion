@@ -13,5 +13,6 @@
     <string name="cancelled">Inicio de sesión cancelado</string>
     <string name="cancelled_detail">Puedes volver a iniciar el acceso con GitHub.</string>
     <string name="retry">Reintentar</string>
+    <string name="return_home">Volver al inicio</string>
     <string name="sign_out">Cerrar sesión</string>
 </resources>

@@ -12,7 +12,7 @@ import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.OAuthProvider
 
 internal enum class AuthState {
-    Ready, Connecting, SignedIn, Failed, Cancelled, MissingConfiguration
+    Ready, HomeWithSession, Connecting, SignedIn, Failed, Cancelled, MissingConfiguration
 }
 
 internal class AuthViewModel : ViewModel() {
@@ -30,13 +30,13 @@ internal class AuthViewModel : ViewModel() {
             observeResult(it)
             return
         }
-        if (firebaseAuth?.currentUser != null) {
-            state = AuthState.SignedIn
+        if (firebaseSessionActive()) {
+            state = AuthState.HomeWithSession
         }
     }
 
     fun signIn(activity: Activity) {
-        if (state == AuthState.Connecting || state == AuthState.SignedIn) return
+        if (state == AuthState.Connecting || firebaseSessionActive()) return
         val firebaseAuth = auth
         if (firebaseAuth == null) {
             state = AuthState.MissingConfiguration
@@ -62,6 +62,12 @@ internal class AuthViewModel : ViewModel() {
             }
         }
     }
+
+    fun returnHome() {
+        state = if (firebaseSessionActive()) AuthState.HomeWithSession else AuthState.Ready
+    }
+
+    private fun firebaseSessionActive() = auth?.currentUser != null
 
     fun signOut() {
         auth?.signOut()

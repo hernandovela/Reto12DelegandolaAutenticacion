@@ -3,6 +3,7 @@ package co.edu.ucc.reto12.auth
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -22,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
@@ -53,7 +55,7 @@ class MainActivity : ComponentActivity() {
         model.initialize(auth)
         setContent {
             MaterialTheme(colorScheme = authColors) {
-                AuthScreen(model.state, { model.signIn(this) }, model::signOut)
+                AuthScreen(model.state, { model.signIn(this) }, model::signOut, model::returnHome)
             }
         }
     }
@@ -73,7 +75,15 @@ private val authColors = lightColorScheme(
 )
 
 @Composable
-private fun AuthScreen(state: AuthState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun AuthScreen(
+    state: AuthState,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    onReturnHome: () -> Unit
+) {
+    val atHome = state == AuthState.Ready || state == AuthState.HomeWithSession
+    BackHandler(enabled = !atHome && state != AuthState.Connecting, onBack = onReturnHome)
+
     Box(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding(),
         contentAlignment = Alignment.Center
@@ -93,9 +103,11 @@ private fun AuthScreen(state: AuthState, onSignIn: () -> Unit, onSignOut: () -> 
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    if (state == AuthState.Ready) {
+                    if (atHome) {
                         Text(
-                            stringResource(R.string.intro),
+                            stringResource(
+                                if (state == AuthState.Ready) R.string.intro else R.string.success_detail
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -104,9 +116,16 @@ private fun AuthScreen(state: AuthState, onSignIn: () -> Unit, onSignOut: () -> 
                     }
                     when (state) {
                         AuthState.Connecting -> Unit
-                        AuthState.SignedIn -> AuthButton(R.string.sign_out, onSignOut)
+                        AuthState.SignedIn -> {
+                            AuthButton(R.string.return_home, onReturnHome)
+                            AuthButton(R.string.sign_out, onSignOut, outlined = true)
+                        }
+                        AuthState.HomeWithSession -> AuthButton(R.string.sign_out, onSignOut)
                         AuthState.Ready -> AuthButton(R.string.continue_github, onSignIn)
-                        else -> AuthButton(R.string.retry, onSignIn)
+                        else -> {
+                            AuthButton(R.string.retry, onSignIn)
+                            AuthButton(R.string.return_home, onReturnHome, outlined = true)
+                        }
                     }
                 }
             }
@@ -121,7 +140,7 @@ private fun AuthStatus(state: AuthState) {
         AuthState.SignedIn -> R.string.success
         AuthState.Cancelled -> R.string.cancelled
         AuthState.Failed, AuthState.MissingConfiguration -> R.string.failure
-        AuthState.Ready -> return
+        AuthState.Ready, AuthState.HomeWithSession -> return
     }
     val detail = when (state) {
         AuthState.Connecting -> R.string.connecting_detail
@@ -129,7 +148,7 @@ private fun AuthStatus(state: AuthState) {
         AuthState.Cancelled -> R.string.cancelled_detail
         AuthState.Failed -> R.string.failure_detail
         AuthState.MissingConfiguration -> R.string.configuration
-        AuthState.Ready -> return
+        AuthState.Ready, AuthState.HomeWithSession -> return
     }
     val colors = MaterialTheme.colorScheme
     val error = state == AuthState.Failed || state == AuthState.MissingConfiguration
@@ -148,8 +167,15 @@ private fun AuthStatus(state: AuthState) {
 }
 
 @Composable
-private fun AuthButton(label: Int, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-        Text(stringResource(label))
+private fun AuthButton(label: Int, onClick: () -> Unit, outlined: Boolean = false) {
+    val modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+    if (outlined) {
+        OutlinedButton(onClick = onClick, modifier = modifier) {
+            Text(stringResource(label))
+        }
+    } else {
+        Button(onClick = onClick, modifier = modifier) {
+            Text(stringResource(label))
+        }
     }
 }
