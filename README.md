@@ -6,9 +6,9 @@ Actividad universitaria de la asignatura **Desarrollo de Aplicaciones para Dispo
 
 1. El usuario pulsa **Continuar con GitHub**.
 2. Firebase abre una pestaña del navegador. GitHub muestra el selector de cuentas y puede solicitar credenciales o autorización según la sesión del navegador.
-3. Firebase procesa el regreso a la aplicación. Si el acceso es exitoso, Android muestra el resultado y abre el perfil de la cuenta elegida en GitHub. Al regresar a Android, **Abrir perfil en GitHub** permite abrirlo de nuevo.
+3. Firebase procesa el regreso a la aplicación. Si el acceso es exitoso, Android muestra el resultado y abre el perfil de la cuenta elegida en una pestaña del navegador vinculada a la app.
 4. **Volver al inicio** cierra el mensaje de resultado y conserva la sesión si el acceso fue exitoso.
-5. **Cerrar sesión** termina la sesión de Firebase en Android. Al pulsar nuevamente **Continuar con GitHub**, puedes elegir una cuenta en GitHub. Para que GitHub pida otra vez las credenciales de una cuenta que ya aparece conectada, cierra su sesión en el navegador del emulador.
+5. Si cierras sesión en GitHub, cierra después la pestaña con **✕**. Cerrar la pestaña termina la sesión de Firebase en Android y te devuelve a **Inicio**. Desde allí, **Continuar con GitHub** abre el selector de cuentas. También puedes terminar la sesión de Firebase con **Cerrar sesión** dentro de la app.
 
 La aplicación no solicita ni almacena contraseñas. El SDK de Firebase gestiona la sesión. La interfaz se construyó con Kotlin y Jetpack Compose.
 
@@ -51,9 +51,10 @@ Referencia oficial para el proveedor. [Autenticación con GitHub en Android](htt
 
 | Caso | Acción | Resultado esperado |
 | --- | --- | --- |
-| Éxito y acceso al perfil | Pulsa **Continuar con GitHub**, elige una cuenta y autoriza la OAuth App si GitHub lo solicita. | Tras el acceso se abre el perfil de esa cuenta. Al volver a Android se muestra **Autenticación exitosa** y puedes pulsar **Abrir perfil en GitHub** para abrirlo otra vez. |
+| Éxito y acceso al perfil | Pulsa **Continuar con GitHub**, elige una cuenta y autoriza la OAuth App si GitHub lo solicita. | Se muestra **Autenticación exitosa** y se abre el perfil de esa cuenta. |
 | Cancelación | Abre el acceso y cierra la pestaña con **Atrás** antes de autorizar. | Android muestra **Inicio de sesión cancelado** y permite reintentar. |
 | Fallo | En un proyecto Firebase de prueba, deshabilita temporalmente el proveedor GitHub e intenta iniciar sesión. Habilítalo de nuevo al terminar. | Si Firebase devuelve un error, Android muestra **Autenticación fallida** y permite reintentar. |
 | Cierre de sesión | Después de un acceso exitoso, pulsa **Cerrar sesión** y luego **Continuar con GitHub**. | Aparece **Inicio** sin una sesión activa. Al iniciar de nuevo, GitHub muestra el selector de cuentas. |
+| Regreso desde GitHub | Cierra la pestaña del perfil con **✕**. | Regresas a **Inicio** sin una sesión de Firebase activa. Al pulsar **Continuar con GitHub**, puedes elegir otra cuenta. |
 | Volver al inicio | Después de un acceso exitoso, pulsa **Volver al inicio**. | Aparece **Inicio** con la sesión activa y el botón **Cerrar sesión**. |
 | Configuración ausente | Compila sin `app/google-services.json` y pulsa **Continuar con GitHub**. | Aparece **Autenticación fallida** con instrucciones para configurar Firebase. |

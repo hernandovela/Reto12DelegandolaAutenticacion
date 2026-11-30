@@ -1,7 +1,6 @@
 package co.edu.ucc.reto12.auth
 
 import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -10,7 +9,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +51,13 @@ import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : ComponentActivity() {
     private val model: AuthViewModel by viewModels()
+    private val githubProfileTab = activityResultRegistry.register(
+        "github-profile",
+        this,
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        model.signOut()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,10 +72,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(model.state) {
                 if (model.state == AuthState.SignedIn) {
                     lifecycle.withResumed {
-                        model.takeProfileToOpen()?.let { username ->
-                            Toast.makeText(this@MainActivity, R.string.success, Toast.LENGTH_SHORT).show()
-                            openGithubProfile(username)
-                        }
+                        model.takeProfileToOpen()?.let { openGithubProfile(it, afterSignIn = true) }
                     }
                 }
             }
@@ -77,16 +83,26 @@ class MainActivity : ComponentActivity() {
                     onSignIn = { model.signIn(this) },
                     onSignOut = model::signOut,
                     onReturnHome = model::returnHome,
-                    onOpenProfile = ::openGithubProfile
+                    onOpenProfile = { openGithubProfile(it) }
                 )
             }
         }
     }
 
-    private fun openGithubProfile(username: String) {
+    private fun openGithubProfile(username: String, afterSignIn: Boolean = false) {
+        val browser = CustomTabsClient.getPackageName(this, null)
+        if (browser == null) {
+            Toast.makeText(this, R.string.github_profile_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
         val profile = Uri.Builder().scheme("https").authority("github.com").appendPath(username).build()
+        val tab = CustomTabsIntent.Builder().setShowTitle(true).build().intent
+            .setPackage(browser)
+            .setData(profile)
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, profile).addCategory(Intent.CATEGORY_BROWSABLE))
+            githubProfileTab.launch(tab)
+            val message = if (afterSignIn) R.string.github_profile_signed_in else R.string.github_profile_return
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.github_profile_unavailable, Toast.LENGTH_LONG).show()
         }
